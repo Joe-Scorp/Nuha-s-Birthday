@@ -53,6 +53,22 @@ h2{font-size:34px;color:var(--rose);margin:0 0 39px;text-align:center;line-heigh
 #lyrics p{margin:0 0 14px;opacity:0;color:#f3d9c4;transition:opacity .6s,transform .6s,color .6s}
 #lyrics p.in{opacity:.4}
 #lyrics p.cur{opacity:1;color:#fff;transform:scale(1.06)}
+#end{position:fixed;inset:0;background:#000;z-index:40;display:none;overflow:hidden;color:#f3d9c4;text-align:center}
+#end.on{display:block;animation:fade 1.5s}
+#roll{position:absolute;left:0;right:0;top:0;padding:0 24px;transform:translateY(100vh)}
+#end.on #roll{animation:roll 38s linear forwards}
+@keyframes roll{to{transform:translateY(-100%)}}
+#roll h3{font-size:36px;margin:0 0 12px;color:#fff;font-weight:600}
+#roll .sub{margin:0 0 90px;color:#c9a99a;font-size:18px}
+#roll .role{font-size:16px;color:#b8978a;margin:0}
+#roll .nm{font-size:25px;margin:2px 0 52px}
+#fin{position:absolute;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px}
+#fin.on{display:flex;animation:fade 2.5s}
+#fin h2{margin:0;font-size:38px;color:#fff}
+#fin p{margin:0;color:#c9a99a;font-size:19px}
+#fin button,#cin{font:inherit;font-size:18px;padding:10px 22px;border-radius:30px;border:1px solid #b3263e;background:transparent;color:#f3d9c4;cursor:pointer}
+#skip{position:absolute;top:14px;right:16px;z-index:2;font:inherit;font-size:15px;background:none;border:0;color:#8a6f66;cursor:pointer}
+#cin{display:none;margin-top:16px}
 @media(prefers-reduced-motion:reduce){.petal{display:none}.r{transition:none}}
 </style>
 </head>
@@ -104,6 +120,7 @@ h2{font-size:34px;color:var(--rose);margin:0 0 39px;text-align:center;line-heigh
 <section id="gift" class="r">
   <p class="gl">চিঠির শেষে আরেকটা ছোট্ট জিনিস আছে…</p>
   <button id="play">🎵 তোমার জন্য একটা গান</button>
+  <button id="cin">🎬 শেষ দৃশ্যটা আবার দেখো</button>
   <div id="lyrics" hidden>
     <p data-t="0">Oh-oh, oh-oh, it’s your day, Nuha!</p>
     <p data-t="7">Come on, we met one day in a crowded room</p>
@@ -177,6 +194,30 @@ h2{font-size:34px;color:var(--rose);margin:0 0 39px;text-align:center;line-heigh
 </section>
 </main>
 
+<div id="end">
+  <button id="skip">বাদ দাও ✕</button>
+  <div id="roll">
+    <p class="sub">A Hilokal Production</p>
+    <h3>অন্তহীন Gossip</h3>
+    <p class="sub">a true story, mostly</p>
+    <p class="role">Starring</p><p class="nm">Nuha</p>
+    <p class="role">Also starring</p><p class="nm">The Secret Police<br><small>(he tried his best)</small></p>
+    <p class="role">Written by</p><p class="nm">Every midnight call we should have ended earlier</p>
+    <p class="role">Cinematography</p><p class="nm">One Reel after another, after another</p>
+    <p class="role">Music</p><p class="nm">A song made only for you</p>
+    <p class="role">Genre</p><p class="nm">Comedy · Dark Humor · Slightly Dangerous</p>
+    <p class="role">Rated</p><p class="nm">Too charming for Netflix</p>
+    <p class="role">Special thanks</p><p class="nm">Hilokal, for putting two strangers at one table</p>
+    <p class="nm">No Reels were harmed in the making of this film.<br>Our sleep schedules were.</p>
+    <p class="nm">Sequel coming soon… if she wants one 😌</p>
+  </div>
+  <div id="fin">
+    <h2>শুভ জন্মদিন, নোহা ❤️</h2>
+    <p>The end. (Or maybe just the beginning.)</p>
+    <button id="again">🎬 আবার দেখো</button>
+    <button id="close">চিঠিতে ফিরে যাও</button>
+  </div>
+</div>
 <audio id="song" src="song.mp3" preload="none"></audio>
 <div id="lb"><img alt=""></div>
 
@@ -229,7 +270,17 @@ function tick(){
 }
 song.onplay=()=>{cancelAnimationFrame(raf);tick()};
 song.onseeked=tick;
-song.onended=()=>{pb.textContent='🎵 আবার শোনো';pb.classList.remove('playing');lines.forEach(p=>{p.classList.add('in');p.classList.remove('cur')});cur=-1};
+song.onended=()=>{pb.textContent='🎵 আবার শোনো';pb.classList.remove('playing');lines.forEach(p=>{p.classList.add('in');p.classList.remove('cur')});cur=-1;setTimeout(credits,1800)};
+const end=$('#end'),roll=$('#roll'),fin=$('#fin');
+function credits(){
+  fin.classList.remove('on');end.classList.add('on');
+  roll.style.animation='none';roll.offsetHeight;roll.style.animation='';
+}
+roll.onanimationend=()=>{fin.classList.add('on');burst(innerWidth/2,innerHeight/2)};
+$('#skip').onclick=()=>fin.classList.add('on');
+$('#again').onclick=credits;
+$('#close').onclick=()=>{end.classList.remove('on');$('#cin').style.display='inline-block'};
+$('#cin').onclick=credits;
 $('#bd').onclick=e=>burst(e.clientX,e.clientY);
 
 document.querySelectorAll('figure img').forEach(img=>{
